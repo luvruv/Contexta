@@ -1,0 +1,48 @@
+{
+  "manifest_version": 3,
+  "name": "Contexta",
+  "version": "2.0",
+  "description": "Universal AI Assistant — chat with Claude, GPT-4o, and Gemini about anything you select",
+  "permissions": ["activeTab", "scripting", "storage"],
+
+  "host_permissions": [
+    "https://api.anthropic.com/*",
+    "https://api.openai.com/*",
+    "https://generativelanguage.googleapis.com/*"
+  ],
+
+  "background": {
+    "service_worker": "background.js"
+  },
+
+  "icons": {
+    "16": "icons/icon.svg",
+    "48": "icons/icon.svg",
+    "128": "icons/icon.svg"
+  },
+
+  "commands": {
+    "trigger-search": {
+      "suggested_key": {
+        "default": "Alt+S"
+      },
+      "description": "Trigger Contexta chat popup for selected text"
+    }
+  },
+
+  "options_page": "options.html",
+
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"]
+    }
+  ],
+
+  "web_accessible_resources": [
+    {
+      "resources": ["popup.css"],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}

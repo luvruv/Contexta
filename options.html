@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contexta — Settings</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <div class="options-container">
+
+    <!-- ── Header ── -->
+    <header class="options-header">
+      <div class="options-logo">◈ Contexta</div>
+      <p class="options-subtitle">Universal AI + Search Assistant</p>
+    </header>
+
+    <!-- ── API Keys ── (NEW IN PHASE 3) -->
+    <section class="options-section">
+      <h2 class="section-title">API Keys</h2>
+      <p class="section-desc">
+        Stored locally on this device only — never synced or sent anywhere except the AI provider directly.
+        Get keys: <a href="https://console.anthropic.com/" target="_blank">Anthropic</a> ·
+        <a href="https://platform.openai.com/api-keys" target="_blank">OpenAI</a> ·
+        <a href="https://makersuite.google.com/app/apikey" target="_blank">Google AI Studio</a>
+      </p>
+
+      <div class="key-list">
+
+        <!-- Claude -->
+        <div class="key-row">
+          <div class="key-label">
+            <svg class="key-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/>
+            </svg>
+            <span>Claude (Anthropic)</span>
+          </div>
+          <div class="key-input-group">
+            <input type="password" id="key-claude" class="key-input" placeholder="sk-ant-api03-…" autocomplete="off" spellcheck="false">
+            <button class="key-show-btn" data-target="key-claude">Show</button>
+            <button class="key-test-btn" data-provider="claude" data-status="status-claude">Test</button>
+          </div>
+          <span class="key-status" id="status-claude"></span>
+        </div>
+
+        <!-- OpenAI -->
+        <div class="key-row">
+          <div class="key-label">
+            <svg class="key-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+            </svg>
+            <span>OpenAI (GPT-4o)</span>
+          </div>
+          <div class="key-input-group">
+            <input type="password" id="key-openai" class="key-input" placeholder="sk-proj-…" autocomplete="off" spellcheck="false">
+            <button class="key-show-btn" data-target="key-openai">Show</button>
+            <button class="key-test-btn" data-provider="gpt" data-status="status-openai">Test</button>
+          </div>
+          <span class="key-status" id="status-openai"></span>
+        </div>
+
+        <!-- Gemini -->
+        <div class="key-row">
+          <div class="key-label">
+            <svg class="key-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="12,2 15,9 22,9 16,14 18,21 12,17 6,21 8,14 2,9 9,9"/>
+            </svg>
+            <span>Gemini (Google)</span>
+          </div>
+          <div class="key-input-group">
+            <input type="password" id="key-gemini" class="key-input" placeholder="AIzaSy…" autocomplete="off" spellcheck="false">
+            <button class="key-show-btn" data-target="key-gemini">Show</button>
+            <button class="key-test-btn" data-provider="gemini" data-status="status-gemini">Test</button>
+          </div>
+          <span class="key-status" id="status-gemini"></span>
+        </div>
+
+      </div>
+
+      <button id="save-keys-btn" class="save-keys-btn">Save API Keys</button>
+    </section>
+
+    <!-- ── Search Tools ── (existing from Phase 2) -->
+    <section class="options-section">
+      <h2 class="section-title">Search Tools</h2>
+      <p class="section-desc">Choose which providers appear in the tab bar</p>
+
+      <div class="tool-list" id="tool-list">
+        <label class="tool-item" data-tool="claude">
+          <div class="tool-info">
+            <svg class="tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+            <span class="tool-name">Claude</span>
+          </div>
+          <input type="checkbox" class="tool-toggle" data-tool="claude" checked>
+          <span class="toggle-slider"></span>
+        </label>
+
+        <label class="tool-item" data-tool="gpt">
+          <div class="tool-info">
+            <svg class="tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M9 9h6M9 13h4M9 17h5"/></svg>
+            <span class="tool-name">GPT-4o</span>
+          </div>
+          <input type="checkbox" class="tool-toggle" data-tool="gpt" checked>
+          <span class="toggle-slider"></span>
+        </label>
+
+        <label class="tool-item" data-tool="gemini">
+          <div class="tool-info">
+            <svg class="tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12,2 15,9 22,9 16,14 18,21 12,17 6,21 8,14 2,9 9,9"/></svg>
+            <span class="tool-name">Gemini</span>
+          </div>
+          <input type="checkbox" class="tool-toggle" data-tool="gemini" checked>
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+    </section>
+
+    <!-- ── Keyboard Shortcut ── -->
+    <section class="options-section">
+      <h2 class="section-title">Keyboard Shortcut</h2>
+      <div class="shortcut-display">
+        <kbd>Alt</kbd> + <kbd>S</kbd>
+      </div>
+      <p class="section-desc">
+        To change: <a href="#" id="shortcuts-link">chrome://extensions/shortcuts</a>
+      </p>
+    </section>
+
+    <!-- ── Footer ── -->
+    <div class="options-footer">
+      <div class="save-status" id="save-status"></div>
+      <span class="version">v2.0</span>
+    </div>
+
+  </div>
+
+  <script src="options.js"></script>
+</body>
+</html>

@@ -1,0 +1,424 @@
+/*
+ * popup.css — Contexta Chat Panel Styles (Phase 3)
+ *
+ * This file is injected into Shadow DOM, so it's fully isolated from the page.
+ * It replaces the old redirect-popup styles entirely.
+ *
+ * KEY LAYOUT:
+ * .ctx-panel is a flex column with 5 zones:
+ *   1. .ctx-header       — logo + tabs + close  (fixed height)
+ *   2. .ctx-context-strip — selected text preview (fixed height)
+ *   3. .ctx-messages     — scrollable chat area  (flex: 1)
+ *   4. .ctx-input-row    — textarea + send btn   (auto height)
+ *   5. .ctx-footer       — keyboard hints        (fixed height)
+ */
+
+/* ─── Panel shell ─────────────────────────────────────────────────────────── */
+.ctx-panel {
+  font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+  width: 420px;
+  max-height: 580px;
+  background: rgba(14, 14, 26, 0.97);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 16px;
+  box-shadow:
+    0 16px 56px rgba(0, 0, 0, 0.55),
+    0 4px 16px rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+
+  /* Entry animation */
+  opacity: 0;
+  transform: translateY(-8px) scale(0.97);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.ctx-panel.ctx-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.ctx-panel.ctx-closing {
+  opacity: 0;
+  transform: translateY(-6px) scale(0.96);
+  pointer-events: none;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+/* ─── Header ──────────────────────────────────────────────────────────────── */
+.ctx-header {
+  display: flex;
+  align-items: center;
+  padding: 10px 10px 8px 14px;
+  gap: 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  flex-shrink: 0;
+}
+
+.ctx-logo {
+  font-size: 12px;
+  font-weight: 700;
+  background: linear-gradient(135deg, #a78bfa, #60a5fa);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  white-space: nowrap;
+  margin-right: 2px;
+}
+
+/* ─── Provider tab bar ────────────────────────────────────────────────────── */
+.ctx-tabs {
+  display: flex;
+  gap: 2px;
+  flex: 1;
+}
+
+.ctx-tab {
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.38);
+  font-size: 12px;
+  font-family: inherit;
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: color 0.15s ease, background 0.15s ease;
+  white-space: nowrap;
+  outline: none;
+}
+
+.ctx-tab:hover {
+  color: rgba(255, 255, 255, 0.65);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.ctx-tab.active {
+  color: #fff;
+  background: rgba(167, 139, 250, 0.18);
+  font-weight: 600;
+}
+
+.ctx-tab:focus-visible {
+  box-shadow: inset 0 0 0 2px rgba(167, 139, 250, 0.4);
+}
+
+/* ─── Header action buttons ───────────────────────────────────────────────── */
+.ctx-header-actions {
+  display: flex;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.ctx-icon-btn {
+  background: none;
+  border: none;
+  color: rgba(255, 255, 255, 0.28);
+  cursor: pointer;
+  font-size: 14px;
+  padding: 4px 6px;
+  border-radius: 5px;
+  line-height: 1;
+  transition: color 0.15s, background 0.15s;
+  outline: none;
+}
+
+.ctx-icon-btn:hover {
+  color: rgba(255, 255, 255, 0.75);
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.ctx-icon-btn:focus-visible {
+  box-shadow: inset 0 0 0 2px rgba(167, 139, 250, 0.4);
+}
+
+/* ─── Context strip ───────────────────────────────────────────────────────── */
+.ctx-context-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  background: rgba(255, 255, 255, 0.015);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  flex-shrink: 0;
+}
+
+/* Context type badge */
+.ctx-badge {
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  padding: 3px 7px;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.ctx-badge-text  { background: rgba(96, 165, 250, 0.14); color: #7db8f8; }
+.ctx-badge-code  { background: rgba(52, 211, 153, 0.14); color: #4ade80; }
+.ctx-badge-error { background: rgba(248, 113, 113, 0.14); color: #f87171; }
+
+.ctx-ctx-text {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.38);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 1.4;
+}
+
+/* ─── Messages area ───────────────────────────────────────────────────────── */
+.ctx-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 200px;
+  max-height: 360px;
+  scroll-behavior: smooth;
+}
+
+/* Custom scrollbar */
+.ctx-messages::-webkit-scrollbar          { width: 4px; }
+.ctx-messages::-webkit-scrollbar-track    { background: transparent; }
+.ctx-messages::-webkit-scrollbar-thumb    { background: rgba(255,255,255,0.09); border-radius: 2px; }
+.ctx-messages::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.16); }
+
+/* ─── Message bubbles ─────────────────────────────────────────────────────── */
+.ctx-msg {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  animation: ctx-msg-in 0.18s ease forwards;
+}
+
+@keyframes ctx-msg-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Provider label above AI messages */
+.ctx-msg-provider {
+  font-size: 10px;
+  font-weight: 700;
+  color: rgba(167, 139, 250, 0.65);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+/* AI response bubble */
+.ctx-msg-assistant .ctx-msg-content {
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 4px 12px 12px 12px;
+  padding: 10px 13px;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.88);
+  line-height: 1.65;
+  word-break: break-word;
+}
+
+/* User message bubble — right-aligned */
+.ctx-msg-user {
+  align-items: flex-end;
+}
+
+.ctx-msg-user .ctx-msg-content {
+  background: rgba(167, 139, 250, 0.11);
+  border: 1px solid rgba(167, 139, 250, 0.14);
+  border-radius: 12px 12px 4px 12px;
+  padding: 8px 12px;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.8);
+  line-height: 1.5;
+  max-width: 88%;
+}
+
+/* ─── Markdown content inside bubbles ────────────────────────────────────── */
+.ctx-msg-content pre {
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 6px;
+  padding: 10px 13px;
+  overflow-x: auto;
+  margin: 8px 0 4px;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.ctx-msg-content code {
+  font-family: 'Cascadia Code', 'Fira Code', 'Consolas', 'Courier New', monospace;
+  font-size: 12px;
+  background: rgba(0, 0, 0, 0.35);
+  padding: 1px 5px;
+  border-radius: 3px;
+  color: #93c5fd;
+}
+
+.ctx-msg-content pre code {
+  background: none;
+  padding: 0;
+  color: #e2e8f0;
+}
+
+.ctx-msg-content strong {
+  color: #fff;
+  font-weight: 600;
+}
+
+/* ─── Streaming cursor ────────────────────────────────────────────────────── */
+.ctx-cursor {
+  display: inline-block;
+  width: 2px;
+  height: 13px;
+  background: #a78bfa;
+  margin-left: 1px;
+  vertical-align: text-bottom;
+  border-radius: 1px;
+  animation: ctx-blink 0.75s ease infinite;
+}
+
+@keyframes ctx-blink {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0; }
+}
+
+/* ─── Error state ─────────────────────────────────────────────────────────── */
+.ctx-error {
+  color: #f87171;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.ctx-error::before {
+  content: "⚠ ";
+}
+
+/* ─── Empty / loading state ───────────────────────────────────────────────── */
+.ctx-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 36px 16px;
+  color: rgba(255, 255, 255, 0.18);
+  gap: 10px;
+  flex: 1;
+}
+
+.ctx-empty-icon {
+  font-size: 22px;
+  animation: ctx-pulse 2s ease-in-out infinite;
+}
+
+@keyframes ctx-pulse {
+  0%, 100% { opacity: 0.2; }
+  50%       { opacity: 0.5; }
+}
+
+.ctx-empty-text {
+  font-size: 12px;
+}
+
+/* ─── Input row ───────────────────────────────────────────────────────────── */
+.ctx-input-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 10px 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  flex-shrink: 0;
+}
+
+.ctx-textarea {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  color: rgba(255, 255, 255, 0.9);
+  font-family: inherit;
+  font-size: 13px;
+  padding: 8px 12px;
+  resize: none;
+  outline: none;
+  min-height: 36px;
+  max-height: 100px;
+  line-height: 1.45;
+  transition: border-color 0.15s ease;
+}
+
+.ctx-textarea::placeholder {
+  color: rgba(255, 255, 255, 0.22);
+}
+
+.ctx-textarea:focus {
+  border-color: rgba(167, 139, 250, 0.38);
+}
+
+/* Send button */
+.ctx-send-btn {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  background: linear-gradient(135deg, #a78bfa, #60a5fa);
+  border: none;
+  border-radius: 10px;
+  color: #fff;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.15s, transform 0.1s;
+  outline: none;
+}
+
+.ctx-send-btn:hover  { opacity: 0.85; }
+.ctx-send-btn:active { transform: scale(0.94); }
+
+.ctx-send-btn:focus-visible {
+  box-shadow: 0 0 0 2px rgba(167, 139, 250, 0.5);
+}
+
+.ctx-send-btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* ─── Footer ──────────────────────────────────────────────────────────────── */
+.ctx-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 12px 9px;
+  flex-shrink: 0;
+}
+
+.ctx-hint {
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.18);
+  letter-spacing: 0.2px;
+}
+
+.ctx-settings-link {
+  background: none;
+  border: none;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.22);
+  cursor: pointer;
+  font-family: inherit;
+  padding: 2px 4px;
+  border-radius: 4px;
+  transition: color 0.15s, background 0.15s;
+  outline: none;
+}
+
+.ctx-settings-link:hover {
+  color: rgba(255, 255, 255, 0.65);
+  background: rgba(255, 255, 255, 0.06);
+}

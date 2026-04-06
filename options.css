@@ -1,0 +1,342 @@
+/*
+ * options.css — Contexta Settings Page Styles (Phase 3)
+ *
+ * Additions: API key inputs, show/hide button, test button, status badges,
+ * and the save-keys button.
+ */
+
+ * {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: #0e0e18;
+  color: #e0e0e0;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  padding: 40px 20px;
+}
+
+.options-container {
+  width: 100%;
+  max-width: 500px;
+}
+
+/* ─── Header ─── */
+.options-header {
+  text-align: center;
+  margin-bottom: 36px;
+}
+
+.options-logo {
+  font-size: 28px;
+  font-weight: 700;
+  background: linear-gradient(135deg, #a78bfa, #60a5fa);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 6px;
+}
+
+.options-subtitle {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+/* ─── Sections ─── */
+.options-section {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 16px;
+  padding: 24px;
+  margin-bottom: 20px;
+}
+
+.section-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #fff;
+  margin-bottom: 4px;
+}
+
+.section-desc {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.35);
+  margin-bottom: 18px;
+  line-height: 1.5;
+}
+
+.section-desc a {
+  color: #60a5fa;
+  text-decoration: none;
+}
+
+.section-desc a:hover {
+  text-decoration: underline;
+}
+
+/* ─── API Key Rows ─── (NEW IN PHASE 3) */
+.key-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.key-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.key-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.75);
+  font-weight: 500;
+}
+
+.key-icon {
+  width: 16px;
+  height: 16px;
+  color: rgba(255, 255, 255, 0.45);
+  flex-shrink: 0;
+}
+
+.key-input-group {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.key-input {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  color: rgba(255, 255, 255, 0.9);
+  font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+  font-size: 12px;
+  padding: 8px 12px;
+  outline: none;
+  transition: border-color 0.15s ease;
+  letter-spacing: 0.3px;
+}
+
+.key-input:focus {
+  border-color: rgba(167, 139, 250, 0.45);
+}
+
+.key-input::placeholder {
+  color: rgba(255, 255, 255, 0.2);
+  font-family: 'Segoe UI', sans-serif;
+  letter-spacing: 0;
+}
+
+/* Show/hide and Test buttons */
+.key-show-btn,
+.key-test-btn {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 7px;
+  color: rgba(255, 255, 255, 0.55);
+  font-family: inherit;
+  font-size: 12px;
+  padding: 7px 11px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s, color 0.15s;
+  outline: none;
+  flex-shrink: 0;
+}
+
+.key-show-btn:hover,
+.key-test-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.key-test-btn {
+  border-color: rgba(167, 139, 250, 0.2);
+  color: rgba(167, 139, 250, 0.7);
+}
+
+.key-test-btn:hover {
+  background: rgba(167, 139, 250, 0.1);
+  color: #a78bfa;
+}
+
+.key-test-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Key validation status */
+.key-status {
+  font-size: 12px;
+  min-height: 16px;
+  transition: opacity 0.2s;
+}
+
+.key-testing { color: rgba(255, 255, 255, 0.4); }
+.key-valid   { color: #4ade80; }
+.key-invalid { color: #f87171; }
+
+/* Save API keys button */
+.save-keys-btn {
+  width: 100%;
+  background: linear-gradient(135deg, rgba(167, 139, 250, 0.18), rgba(96, 165, 250, 0.18));
+  border: 1px solid rgba(167, 139, 250, 0.25);
+  border-radius: 10px;
+  color: #a78bfa;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 11px;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
+  outline: none;
+}
+
+.save-keys-btn:hover {
+  background: linear-gradient(135deg, rgba(167, 139, 250, 0.26), rgba(96, 165, 250, 0.26));
+  border-color: rgba(167, 139, 250, 0.45);
+  color: #c4b5fd;
+}
+
+.save-keys-btn.saved {
+  background: rgba(74, 222, 128, 0.12);
+  border-color: rgba(74, 222, 128, 0.3);
+  color: #4ade80;
+}
+
+/* ─── Tool List ─── (existing) */
+.tool-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tool-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+  position: relative;
+}
+
+.tool-item:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.tool-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.tool-icon {
+  width: 18px;
+  height: 18px;
+  color: rgba(255, 255, 255, 0.55);
+  flex-shrink: 0;
+}
+
+.tool-name {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+/* ─── Toggle Switch ─── */
+.tool-toggle {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.toggle-slider {
+  width: 44px;
+  height: 24px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  position: relative;
+  transition: background 0.25s ease;
+  flex-shrink: 0;
+}
+
+.toggle-slider::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  background: rgba(255, 255, 255, 0.5);
+  border-radius: 50%;
+  transition: transform 0.25s ease, background 0.25s ease;
+}
+
+.tool-toggle:checked + .toggle-slider {
+  background: linear-gradient(135deg, #a78bfa, #60a5fa);
+}
+
+.tool-toggle:checked + .toggle-slider::after {
+  transform: translateX(20px);
+  background: #fff;
+}
+
+/* ─── Keyboard Shortcut ─── */
+.shortcut-display {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+kbd {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-family: inherit;
+  font-size: 13px;
+  color: #fff;
+  min-width: 32px;
+  text-align: center;
+}
+
+/* ─── Footer ─── */
+.options-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0;
+}
+
+.save-status {
+  font-size: 13px;
+  color: #5de6c4;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.save-status.visible {
+  opacity: 1;
+}
+
+.version {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.2);
+}
