@@ -109,7 +109,7 @@ const PROVIDERS = {
 
 // ─── Keyboard shortcut → show popup ──────────────────────────────────────────
 chrome.commands.onCommand.addListener(async (command) => {
-  if (command !== "trigger-search") return;
+  if (command !== "trigger-search" && command !== "capture-screenshot") return;
 
   try {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
@@ -118,6 +118,11 @@ chrome.commands.onCommand.addListener(async (command) => {
     if (tab.url?.startsWith("chrome://") || tab.url?.startsWith("chrome-extension://")) {
       console.warn("⚠️ Cannot inject into restricted page:", tab.url);
       return;
+    }
+
+    let screenshotUrl = null;
+    if (command === "capture-screenshot") {
+      screenshotUrl = await chrome.tabs.captureVisibleTab(tab.windowId, { format: "jpeg", quality: 80 });
     }
 
     // Inject content script as a fallback for pre-existing tabs
@@ -131,7 +136,10 @@ chrome.commands.onCommand.addListener(async (command) => {
 
     setTimeout(async () => {
       try {
-        await chrome.tabs.sendMessage(tab.id, { type: "SHOW_POPUP" });
+        await chrome.tabs.sendMessage(tab.id, { 
+          type: "SHOW_POPUP", 
+          screenshot: screenshotUrl 
+        });
       } catch (e) {
         console.error("❌ Message failed:", e.message);
       }
@@ -192,6 +200,21 @@ async function streamFromProvider(provider, messages, systemPrompt, port) {
 
 // ─── Claude (Anthropic) ───────────────────────────────────────────────────────
 async function streamClaude(apiKey, messages, systemPrompt, port, model) {
+  const formattedMessages = messages.map(m => {
+    if (m.image) {
+      const [meta, data] = m.image.split(",");
+      const media_type = meta.split(":")[1].split(";")[0];
+      return {
+        role: m.role,
+        content: [
+          { type: "image", source: { type: "base64", media_type, data } },
+          { type: "text", text: m.content }
+        ]
+      };
+    }
+    return { role: m.role, content: m.content };
+  });
+
   const response = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: {
@@ -203,7 +226,7 @@ async function streamClaude(apiKey, messages, systemPrompt, port, model) {
       model,
       max_tokens: 1024,
       system: systemPrompt,
-      messages,
+      messages: formattedMessages,
       stream: true
     })
   });
@@ -225,7 +248,18 @@ async function streamClaude(apiKey, messages, systemPrompt, port, model) {
 async function streamOpenAI(apiKey, messages, systemPrompt, port, model) {
   const formattedMessages = [
     { role: "system", content: systemPrompt },
-    ...messages
+    ...messages.map(m => {
+      if (m.image) {
+        return {
+          role: m.role,
+          content: [
+            { type: "text", text: m.content },
+            { type: "image_url", image_url: { url: m.image } }
+          ]
+        };
+      }
+      return { role: m.role, content: m.content };
+    })
   ];
 
   const response = await fetch("https://api.openai.com/v1/chat/completions", {
@@ -254,11 +288,18 @@ async function streamOpenAI(apiKey, messages, systemPrompt, port, model) {
 
 // ─── Gemini ───────────────────────────────────────────────────────────────────
 async function streamGemini(apiKey, messages, systemPrompt, port, model) {
-  // Gemini uses "user"/"model" roles and a different message structure
-  const contents = messages.map(m => ({
-    role: m.role === "assistant" ? "model" : "user",
-    parts: [{ text: m.content }]
-  }));
+  const contents = messages.map(m => {
+    const parts = [{ text: m.content }];
+    if (m.image) {
+      const [meta, data] = m.image.split(",");
+      const mimeType = meta.split(":")[1].split(";")[0];
+      parts.unshift({ inlineData: { mimeType, data } });
+    }
+    return {
+      role: m.role === "assistant" ? "model" : "user",
+      parts
+    };
+  });
 
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?key=${apiKey}&alt=sse`;
 

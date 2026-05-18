@@ -27,6 +27,12 @@
         "default": "Alt+S"
       },
       "description": "Trigger Contexta chat popup for selected text"
+    },
+    "capture-screenshot": {
+      "suggested_key": {
+        "default": "Alt+C"
+      },
+      "description": "Capture screenshot and open Contexta"
     }
   },
 

@@ -337,7 +337,11 @@ Be concise and direct. Format code in backtick blocks.`,
 
     text: `You are a knowledgeable assistant. The user selected text from a webpage and wants to understand it.
 Explain it clearly, define key terms in context, and provide useful background.
-Be conversational and concise — max 3 paragraphs. Offer to go deeper on any aspect.`
+Be conversational and concise — max 3 paragraphs. Offer to go deeper on any aspect.`,
+
+    image: `You are a helpful AI assistant with vision capabilities. The user has provided an image (such as a screenshot).
+Analyze the image carefully. If the user asks a specific question, answer it directly and concisely.
+If there is no specific question, describe what you see, highlight any errors, code, or interesting details.`
   };
 
   // ─── Session state ───────────────────────────────────────────────────────────
@@ -345,6 +349,7 @@ Be conversational and concise — max 3 paragraphs. Offer to go deeper on any as
   let conversationsByProvider = { claude: [], gpt: [], gemini: [] };
   let selectedText = "";
   let contextType = "text";
+  let attachedImage = null;
   let streamingPort = null;
   let isStreaming = false;
   let currentShadow = null;
@@ -354,13 +359,14 @@ Be conversational and concise — max 3 paragraphs. Offer to go deeper on any as
     if (request.type !== "SHOW_POPUP") return;
 
     const text = window.getSelection().toString().trim();
-    if (!text) {
+    if (!text && !request.screenshot) {
       sendResponse({ status: "no_selection" });
       return;
     }
 
     selectedText = text;
-    contextType = detectContext(text);
+    contextType = text ? detectContext(text) : "image";
+    attachedImage = request.screenshot || null;
 
     // Load persisted conversations, then show panel
     chrome.storage.local.get(["chat_claude", "chat_gpt", "chat_gemini"], (data) => {
@@ -463,12 +469,18 @@ Be conversational and concise — max 3 paragraphs. Offer to go deeper on any as
       <div class="ctx-messages" id="ctx-msgs"></div>
 
       <div class="ctx-input-row">
-        <textarea
-          class="ctx-textarea"
-          placeholder="Ask a follow-up..."
-          rows="1"
-          aria-label="Follow-up question"
-        ></textarea>
+        <div class="ctx-input-wrapper">
+          <div class="ctx-attachment-preview" style="display: ${attachedImage ? 'flex' : 'none'}">
+            <img class="ctx-attachment-img" src="${attachedImage || ''}" alt="Attached image preview">
+            <button class="ctx-attachment-clear" title="Remove image">×</button>
+          </div>
+          <textarea
+            class="ctx-textarea"
+            placeholder="Ask a follow-up... (or paste an image)"
+            rows="1"
+            aria-label="Follow-up question"
+          ></textarea>
+        </div>
         <button class="ctx-send-btn" title="Send (Enter)">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
             <line x1="22" y1="2" x2="11" y2="13"/>
@@ -523,6 +535,15 @@ Be conversational and concise — max 3 paragraphs. Offer to go deeper on any as
     // Input textarea
     const textarea = panel.querySelector(".ctx-textarea");
     const sendBtn  = panel.querySelector(".ctx-send-btn");
+    const attachmentPreview = panel.querySelector(".ctx-attachment-preview");
+    const attachmentImg = panel.querySelector(".ctx-attachment-img");
+    const attachmentClear = panel.querySelector(".ctx-attachment-clear");
+
+    attachmentClear.addEventListener("click", () => {
+      attachedImage = null;
+      attachmentPreview.style.display = "none";
+      attachmentImg.src = "";
+    });
 
     textarea.addEventListener("keydown", (e) => {
       if (e.key === "Enter" && !e.shiftKey) {
@@ -530,6 +551,26 @@ Be conversational and concise — max 3 paragraphs. Offer to go deeper on any as
         sendUserMessage(panel);
       }
       if (e.key === "Escape") removePanel();
+    });
+
+    // Paste event to capture images
+    textarea.addEventListener("paste", (e) => {
+      const items = (e.clipboardData || e.originalEvent.clipboardData).items;
+      for (let item of items) {
+        if (item.type.indexOf("image") === 0) {
+          const blob = item.getAsFile();
+          const reader = new FileReader();
+          reader.onload = (event) => {
+            attachedImage = event.target.result;
+            attachmentImg.src = attachedImage;
+            attachmentPreview.style.display = "flex";
+            textarea.focus();
+          };
+          reader.readAsDataURL(blob);
+          e.preventDefault(); // stop textarea from trying to read it as text
+          break;
+        }
+      }
     });
 
     // Auto-resize textarea as user types
@@ -562,9 +603,10 @@ Be conversational and concise — max 3 paragraphs. Offer to go deeper on any as
         ${m.role === "assistant"
           ? `<div class="ctx-msg-provider">${providerLabel(activeProvider)}</div>`
           : ""}
-        <div class="ctx-msg-content">${
-          m.role === "assistant" ? formatMarkdown(m.content) : escapeHtml(m.content)
-        }</div>
+        <div class="ctx-msg-content">
+          ${m.image ? `<img src="${m.image}" class="ctx-msg-img" alt="Attached image">` : ""}
+          ${m.role === "assistant" ? formatMarkdown(m.content) : escapeHtml(m.content)}
+        </div>
       </div>
     `).join("");
 
@@ -576,6 +618,11 @@ Be conversational and concise — max 3 paragraphs. Offer to go deeper on any as
     if (!panel) panel = currentShadow?.querySelector(".ctx-panel");
     if (!panel) return;
 
+    if (contextType === "image" && !selectedText) {
+      // Do not auto-analyze if it's just an image; let the user type
+      return;
+    }
+
     const labels = { error: "debug this error", code: "review this code", text: "explain this" };
     const prompt = `Please ${labels[contextType]}:\n\n${selectedText}`;
     sendMessage(panel, prompt, true);
@@ -585,7 +632,7 @@ Be conversational and concise — max 3 paragraphs. Offer to go deeper on any as
   function sendUserMessage(panel) {
     const textarea = panel.querySelector(".ctx-textarea");
     const text = textarea.value.trim();
-    if (!text || isStreaming) return;
+    if ((!text && !attachedImage) || isStreaming) return;
 
     textarea.value = "";
     textarea.style.height = "auto";
@@ -600,7 +647,16 @@ Be conversational and concise — max 3 paragraphs. Offer to go deeper on any as
     const msgs = conversationsByProvider[activeProvider];
 
     // Add user turn to history
-    msgs.push({ role: "user", content: text });
+    const payload = { role: "user", content: text || "Please analyze this image." };
+    if (attachedImage) {
+      payload.image = attachedImage;
+      // Clear attachment UI right after sending
+      attachedImage = null;
+      panel.querySelector(".ctx-attachment-preview").style.display = "none";
+      panel.querySelector(".ctx-attachment-img").src = "";
+    }
+    
+    msgs.push(payload);
 
     // For automatic analysis, hide the "user" bubble (it's just context setup)
     if (!isAutomatic) {
@@ -662,7 +718,7 @@ Be conversational and concise — max 3 paragraphs. Offer to go deeper on any as
     streamingPort.postMessage({
       type: "START_STREAM",
       provider: activeProvider,
-      messages: [...historyToSend, { role: "user", content: text }],
+      messages: [...historyToSend, payload],
       systemPrompt: SYSTEM_PROMPTS[contextType]
     });
   }
